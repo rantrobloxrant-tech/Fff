@@ -1,0 +1,168 @@
+local player = game.Players.LocalPlayer
+local PlayerGui = player:WaitForChild("PlayerGui")
+local TweenService = game:GetService("TweenService")
+local UIS = game:GetService("UserInputService")
+local Lighting = game:GetService("Lighting")
+
+-- Blur Effect
+local blur = Instance.new("BlurEffect")
+blur.Size = 0
+blur.Parent = Lighting
+
+-- ScreenGui
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "EclipseKeyPanel"
+ScreenGui.Parent = PlayerGui
+
+-- Main Frame
+local Frame = Instance.new("Frame")
+Frame.Size = UDim2.new(0, 350, 0, 250)
+Frame.Position = UDim2.new(0.5, -175, 0.5, -125)
+Frame.BackgroundColor3 = Color3.fromRGB(20, 20, 30)
+Frame.BorderSizePixel = 0
+Frame.Parent = ScreenGui
+
+local UICorner = Instance.new("UICorner", Frame)
+UICorner.CornerRadius = UDim.new(0, 12)
+
+-- Glow effect
+local UIStroke = Instance.new("UIStroke", Frame)
+UIStroke.Color = Color3.fromRGB(100, 150, 255)
+UIStroke.Thickness = 2
+UIStroke.Transparency = 0.5
+
+-- Title
+local Title = Instance.new("TextLabel")
+Title.Size = UDim2.new(1, 0, 0, 50)
+Title.BackgroundTransparency = 1
+Title.Text = "🌑 Eclipse Key Panel"
+Title.TextColor3 = Color3.fromRGB(255,255,255)
+Title.TextScaled = true
+Title.Font = Enum.Font.GothamBold
+Title.Parent = Frame
+
+-- TextBox
+local TextBox = Instance.new("TextBox")
+TextBox.Size = UDim2.new(0.8, 0, 0, 40)
+TextBox.Position = UDim2.new(0.1, 0, 0.35, 0)
+TextBox.PlaceholderText = "🔑 Enter your key..."
+TextBox.Text = ""
+TextBox.TextColor3 = Color3.fromRGB(255,255,255)
+TextBox.BackgroundColor3 = Color3.fromRGB(40,40,60)
+TextBox.TextScaled = true
+TextBox.Font = Enum.Font.Gotham
+TextBox.Parent = Frame
+
+Instance.new("UICorner", TextBox).CornerRadius = UDim.new(0, 8)
+
+-- Buttons
+local function createButton(text, pos, color)
+	local btn = Instance.new("TextButton")
+	btn.Size = UDim2.new(0.35, 0, 0, 40)
+	btn.Position = pos
+	btn.Text = text
+	btn.TextScaled = true
+	btn.Font = Enum.Font.GothamBold
+	btn.TextColor3 = Color3.new(1,1,1)
+	btn.BackgroundColor3 = color
+	btn.Parent = Frame
+	
+	Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 8)
+	
+	-- Hover animation
+	btn.MouseEnter:Connect(function()
+		TweenService:Create(btn, TweenInfo.new(0.2), {
+			BackgroundColor3 = color:Lerp(Color3.new(1,1,1), 0.2)
+		}):Play()
+	end)
+	btn.MouseLeave:Connect(function()
+		TweenService:Create(btn, TweenInfo.new(0.2), {
+			BackgroundColor3 = color
+		}):Play()
+	end)
+	
+	return btn
+end
+
+local GetKeyBtn = createButton("📥 Get Key", UDim2.new(0.1,0,0.65,0), Color3.fromRGB(70,130,255))
+local SubmitBtn = createButton("✅ Submit", UDim2.new(0.55,0,0.65,0), Color3.fromRGB(100,200,120))
+
+-- Fade-in animation
+Frame.BackgroundTransparency = 1
+for _,v in pairs(Frame:GetDescendants()) do
+	if v:IsA("TextLabel") or v:IsA("TextButton") or v:IsA("TextBox") then
+		v.TextTransparency = 1
+	end
+end
+
+TweenService:Create(Frame, TweenInfo.new(0.5), {BackgroundTransparency = 0}):Play()
+TweenService:Create(blur, TweenInfo.new(0.5), {Size = 15}):Play()
+
+for _,v in pairs(Frame:GetDescendants()) do
+	if v:IsA("TextLabel") or v:IsA("TextButton") or v:IsA("TextBox") then
+		TweenService:Create(v, TweenInfo.new(0.5), {TextTransparency = 0}):Play()
+	end
+end
+
+-- Draggable UI
+local dragging = false
+local dragStart, startPos
+
+Frame.InputBegan:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseButton1 then
+		dragging = true
+		dragStart = input.Position
+		startPos = Frame.Position
+	end
+end)
+
+UIS.InputChanged:Connect(function(input)
+	if dragging and input.UserInputType == Enum.UserInputType.MouseMovement then
+		local delta = input.Position - dragStart
+		Frame.Position = UDim2.new(
+			startPos.X.Scale,
+			startPos.X.Offset + delta.X,
+			startPos.Y.Scale,
+			startPos.Y.Offset + delta.Y
+		)
+	end
+end)
+
+UIS.InputEnded:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseButton1 then
+		dragging = false
+	end
+end)
+
+-- Key system (example)
+local VALID_KEY = "ECLIPSE123"
+
+GetKeyBtn.MouseButton1Click:Connect(function()
+	print("🔗 Send player to key system website")
+	-- You could open a link system here if needed
+end)
+
+SubmitBtn.MouseButton1Click:Connect(function()
+	if TextBox.Text == VALID_KEY then
+		print("✅ Correct Key!")
+		
+		-- Success animation
+		TweenService:Create(Frame, TweenInfo.new(0.4), {
+			Size = UDim2.new(0, 0, 0, 0)
+		}):Play()
+		
+		wait(0.4)
+		ScreenGui:Destroy()
+		blur:Destroy()
+	else
+		print("❌ Wrong Key!")
+		
+		-- Shake animation
+		for i = 1,5 do
+			Frame.Position = Frame.Position + UDim2.new(0,5,0,0)
+			wait(0.02)
+			Frame.Position = Frame.Position - UDim2.new(0,10,0,0)
+			wait(0.02)
+		end
+	end
+end)
